@@ -22,7 +22,7 @@ object Log {
     private val lock = Any()
 
     var minLevel = Level.DEBUG
-    var logFile : File? = null
+    var logFile : File? = File("last-log.txt")
 
     private fun log(
         level: Level,
@@ -33,7 +33,7 @@ object Log {
         if (level.ordinal <= minLevel.ordinal)
             return
         val time = timeFormatter.format(LocalDateTime.now())
-        val msg = "[$time] [${level.label}] [Polyloader] $msg]"
+        val msg = "[$time] [${level.label}] [Polyloader] $msg"
         val source = if (showSource) "\n\tat ${getSource()}" else ""
         val stacktrace = e?.let { "\n${e.stackTraceToString().trimEnd()}" } ?: ""
         synchronized(lock) {
