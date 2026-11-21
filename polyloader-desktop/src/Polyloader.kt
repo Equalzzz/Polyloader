@@ -162,10 +162,12 @@ object Polyloader {
                 warn("Mod file '${modFile.nameWithoutExtension}': Couldn't parse file or find mixin config: ${e.message}")
             }
 
-            // It contains a bug. Wonder if anyone would notice
             if (mixinConfigPath != null && modFiles.any { innerFile -> mixinConfigPath.endsWith(innerFile.name) }) {
                 debug("Found mixin config file $mixinConfigPath")
-                Mixins.addConfiguration(mixinConfigPath)
+                if (settings.get("mod-${modFileToName[modConfig]}-enabled") != null) {
+                    Mixins.addConfiguration(mixinConfigPath)
+                    info("Added mixin configuration for mod ${modFileToName[modConfig]}")
+                }
             }
         }
     }
@@ -266,8 +268,6 @@ object Polyloader {
                         |${polyloaderDirectory.parentFile.listFiles()?.filter { it.isDirectory }?.joinToString("\n") ?: ""}
                     """.trimMargin()
                     error(msg)
-                    // TODO:
-                    // Display a dialog box, informing on how to fix the issue
                 }
             }
         }
