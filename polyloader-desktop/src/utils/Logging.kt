@@ -38,7 +38,7 @@ object Log {
         val stacktrace = e?.let { "\n${e.stackTraceToString().trimEnd()}" } ?: ""
         synchronized(lock) {
             println("${level.color}$msg$GRAY$source${level.color}$stacktrace$DEFAULT")
-            logFile?.appendText("$msg$source$stacktrace")
+            logFile?.appendText("$msg$source$stacktrace\n")
         }
     }
 
