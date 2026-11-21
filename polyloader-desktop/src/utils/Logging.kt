@@ -1,53 +1,64 @@
 package org.im.polyloader.utils
 
+import java.io.File
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import java.util.logging.Logger
 import java.util.logging.Level
 
-// Adds some levels I wanted to have
-class ExtendedLevel : Level {
-    companion object {
-        val DEBUG = ExtendedLevel("DEBUG", 850, "sun.util.logging.resources.logging")
-        val ERROR = ExtendedLevel("ERROR", 1100, "sun.util.logging.resources.logging")
+object Log {
+    private const val DEFAULT = "\u001b[0m"
+    private const val GREEN = "\u001b[32m"
+    private const val YELLOW = "\u001b[33m"
+    private const val RED = "\u001b[31m"
+    private const val GRAY = "\u001b[37m"
+    enum class Level(val label: String, val color: String) {
+        DEBUG("D", GREEN),
+        INFO("I", DEFAULT),
+        WARN("W", YELLOW),
+        ERROR("E", RED),
     }
-    constructor(name: String, value: Int, resourceBundle: String) : super(name, value, resourceBundle)
-}
+    private val timeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss.SSS")
+    private val lock = Any()
 
-// Adds debug(...) function to display debug messages
-fun Logger.debug(msg: String?, silent: Boolean = false) {
-    if (!silent)
-        return log(ExtendedLevel.DEBUG, "$msg\n\tat ${Thread.currentThread().stackTrace[3].let { "${it.className}.${it.methodName}(${it.fileName}:${it.lineNumber})" }}")
-    log(ExtendedLevel.DEBUG, msg)
-}
+    var minLevel = Level.DEBUG
+    var logFile : File? = null
 
-// Adds error(...) function to display errors (I know severe exists, it's not the same vibe)
-fun Logger.error(msg: String, e: Exception? = null) {
-    if (e != null)
-        return log(ExtendedLevel.ERROR, msg, e)
-    log(ExtendedLevel.ERROR, msg)
-}
-fun Logger.error(e: Exception) {
-    log(ExtendedLevel.ERROR, e.stackTraceToString())
-}
+    private fun log(
+        level: Level,
+        msg: Any?,
+        e: Throwable? = null,
+        showSource: Boolean = false
+    ) {
+        if (level.ordinal <= minLevel.ordinal)
+            return
+        val time = timeFormatter.format(LocalDateTime.now())
+        val msg = "[$time] [${level.label}] [Polyloader] $msg]"
+        val source = if (showSource) "\n\tat ${getSource()}" else ""
+        val stacktrace = e?.let { "\n${e.stackTraceToString().trimEnd()}" } ?: ""
+        synchronized(lock) {
+            println("${level.color}$msg$GRAY$source${level.color}$stacktrace$DEFAULT")
+            logFile?.appendText("$msg$source$stacktrace")
+        }
+    }
 
-fun debug(msg: Any?, silent: Boolean = false) {
-    println("\u001b[32m[D] [Polyloader] $msg\u001b[0m")
-    if (!silent)
-        println("\u001b[37m\tat ${getSource()}\u001b[0m")
+    private fun getSource() : String {
+        return Thread.currentThread().stackTrace
+            .drop(2) // ignore ".stackTrace" and ".getSource"
+            .firstOrNull { !it.className.startsWith(Log::class.java.name) } // ignore everything called inside this class
+            ?.let { "${it.className}.${it.methodName}(${it.fileName}:${it.lineNumber})" }
+            ?: "Fuck where's source?"
+    }
+
+    fun info(msg: Any?) = log(Log.Level.INFO, msg)
+    fun warn(msg: Any?, showSource: Boolean = true) = log(Log.Level.WARN, msg ?: "", null, showSource)
+    fun warn(msg: Any?, e: Throwable) = log(Log.Level.WARN, msg ?: "", e)
+    fun error(msg: Any?, e: Throwable? = null) = log(Log.Level.ERROR, msg ?: "" , e, true)
+    fun error(e: Throwable) = log(Log.Level.ERROR, "", e)
+    fun debug(msg: Any?, showSource: Boolean = true) = log(Log.Level.DEBUG, msg, null, showSource)
 }
-fun info(msg: Any?) {
-    println("[I] [Polyloader] $msg")
-}
-fun warn(msg: Any?, silent: Boolean = true) {
-    println("\u001b[33m[W] [Polyloader] $msg\u001b[0m")
-    if (!silent)
-        println("\u001b[33m\tat ${getSource()}\u001b[0m")
-}
-fun logError(msg: Any?, e: Exception? = null) {
-    println("\u001b[31m[E] [Polyloader] $msg\u001b[0m")
-    e?.printStackTrace()
-}
-fun logError(e: Exception) {
-    e.printStackTrace()
-}
-private fun getSource() : String =
-    Thread.currentThread().stackTrace[4].let { "${it.className}.${it.methodName}(${it.fileName}:${it.lineNumber})" }
+fun debug(msg: Any?, silent: Boolean = false) = Log.debug(msg, silent)
+fun info(msg: Any?) = Log.info(msg)
+fun warn(msg: Any?, silent: Boolean = true) = Log.warn(msg, silent)
+fun logError(msg: Any?, e: Exception? = null) = Log.error(msg, e)
+fun logError(e: Exception) = Log.error(e)
