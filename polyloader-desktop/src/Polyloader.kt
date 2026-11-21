@@ -21,7 +21,6 @@ import java.io.File
 import java.io.IOException
 import java.nio.file.Paths
 import java.util.*
-import java.util.logging.*
 import java.util.zip.ZipInputStream
 import javax.swing.JOptionPane
 import javax.swing.UIManager
@@ -41,20 +40,10 @@ object Polyloader {
     const val HJSON_MOD_CONFIG_NAME = "mod.hjson"
     val MOD_CONFIG_NAMES = listOf(JSON_MOD_CONFIG_NAME, HJSON_MOD_CONFIG_NAME)
     const val DEFAULT_CONFIG_NAME = "Polyloader"
-    const val DEFAULT_LOG_NAME = "last_log"
-    //const val LOGGER_FORMAT = $$"[%1$tH:%1$tM:%1$tS] %4$s: %5$s%6$s%n" // [hh:mm:ss] 'LOG_LEVEL': 'msg' 'stacktrace'
-    const val DEFAULT_LOGGER_FORMAT = $$"[%4$.1s] [Polyloader] %5$s%6$s%n" // [first letter of 'LOG_LEVEL'] [Polyloader] 'msg' 'stacktrace'
-
-    val log: Logger = Logger.getLogger(this::class.java.name)
     // We are in '../Polyloader/' path
     val polyloaderDirectory : File = Paths.get("").toAbsolutePath().toFile()
     val polyloaderCore : File = File(polyloaderDirectory, "app/polyloader-coreDesktop.jar")
     val mindustryDataDirectory : File = File(ArcOS.getAppDataDirectoryString("Mindustry"))
-
-    init {
-        // Applies format and locale changes here + creates log.txt in launcher path
-        //initLogger()
-    }
 
     lateinit var polyloaderConfig: JsonConfig<PolyloaderConfigData>
         private set
@@ -184,21 +173,6 @@ object Polyloader {
         mindustryMainMethod.invoke(null, emptyArray<String>())
     }
 
-    // Opens a game by regular means, unsure if I want it to be here, but rn it's
-    private fun openGameAsProcess() {
-        val cmd = ArrayList<String>(8)
-        cmd.add(System.getProperty("java.home") + File.separator + "bin" + File.separator + "java" + (if (ArcOS.isWindows) ".exe" else ""))
-        if (ArcOS.isMac)
-            cmd.add("-XstartOnFirstThread") // still don't know what it does
-        gameConfig.data.vmArgs.forEach { cmd.add(it.trim()) }
-        cmd.add("-jar")
-        cmd.add(mindustryExecutable.absolutePath)
-        debug("Assembled a command:\n${cmd.joinToString(" ")}")
-        ProcessBuilder(cmd)
-            .redirectOutput(ProcessBuilder.Redirect.INHERIT)
-            .redirectError(ProcessBuilder.Redirect.INHERIT)
-            .start()
-    }
 
     // Finds or creates semi-valid launcher config
     private fun getLoaderConfig(path: File): JsonConfig<PolyloaderConfigData> {
@@ -309,21 +283,4 @@ object Polyloader {
         }
     }
 
-    private fun initLogger() {
-        Locale.setDefault(Locale.getDefault())
-        System.setProperty("java.util.logging.SimpleFormatter.format", DEFAULT_LOGGER_FORMAT)
-        log.useParentHandlers = false
-        val formatter = SimpleFormatter()
-        val outHandler = StreamHandler(System.out, formatter)
-        log.addHandler(outHandler)
-        try {
-            val lastLog = File(polyloaderDirectory, "$DEFAULT_LOG_NAME.txt")
-            val fileHandler = FileHandler(lastLog.absolutePath, false)
-            fileHandler.formatter = formatter
-            log.addHandler(fileHandler)
-        }
-        catch (e: IOException) {
-            log.log(Level.SEVERE, "Could not create log file. All logging is performed in IDE", e)
-        }
-    }
 }
