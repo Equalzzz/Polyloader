@@ -3,8 +3,6 @@ package org.im.polyloader.utils
 import java.io.File
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
-import java.util.logging.Logger
-import java.util.logging.Level
 
 object Log {
     private const val DEFAULT = "\u001b[0m"
@@ -22,11 +20,18 @@ object Log {
     private val lock = Any()
 
     // Minimum level of logs that should be shown. NULL if you want everything
-    var minLevel : Log.Level? = Level.DEBUG
+    var minLevel : Level? = Level.DEBUG
     // A log file to write logs to
     var logFile : File? = File("last-log.txt")
     // Whether console output will have ansi-colors or not
     var supportColors : Boolean = true
+    fun info(msg: Any?) = log(Level.INFO, msg)
+    fun warn(msg: Any?, showSource: Boolean = true) = log(Level.WARN, msg ?: "", null, showSource)
+    fun warn(msg: Any?, e: Throwable) = log(Level.WARN, msg ?: "", e)
+    fun error(msg: Any?, e: Throwable? = null) = log(Level.ERROR, msg ?: "" , e, true)
+    fun error(e: Throwable) = log(Level.ERROR, "", e)
+    fun debug(msg: Any?, showSource: Boolean = true) = log(Level.DEBUG, msg, null, showSource)
+
     private fun log(
         level: Level,
         msg: Any?,
@@ -46,7 +51,6 @@ object Log {
             logFile?.appendText("$msg$source$stacktrace\n")
         }
     }
-
     private fun getSource() : String {
         return Thread.currentThread().stackTrace
             .drop(2) // ignore ".stackTrace" and ".getSource"
@@ -54,13 +58,6 @@ object Log {
             ?.let { "${it.className}.${it.methodName}(${it.fileName}:${it.lineNumber})" }
             ?: "Fuck where's source?"
     }
-
-    fun info(msg: Any?) = log(Log.Level.INFO, msg)
-    fun warn(msg: Any?, showSource: Boolean = true) = log(Log.Level.WARN, msg ?: "", null, showSource)
-    fun warn(msg: Any?, e: Throwable) = log(Log.Level.WARN, msg ?: "", e)
-    fun error(msg: Any?, e: Throwable? = null) = log(Log.Level.ERROR, msg ?: "" , e, true)
-    fun error(e: Throwable) = log(Log.Level.ERROR, "", e)
-    fun debug(msg: Any?, showSource: Boolean = true) = log(Log.Level.DEBUG, msg, null, showSource)
 }
 fun debug(msg: Any?, silent: Boolean = false) = Log.debug(msg, silent)
 fun info(msg: Any?) = Log.info(msg)
