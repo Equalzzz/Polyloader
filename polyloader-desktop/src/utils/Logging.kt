@@ -21,23 +21,28 @@ object Log {
     private val timeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss.SSS")
     private val lock = Any()
 
-    var minLevel = Level.DEBUG
+    // Minimum level of logs that should be shown. NULL if you want everything
+    var minLevel : Log.Level? = Level.DEBUG
+    // A log file to write logs to
     var logFile : File? = File("last-log.txt")
-
+    // Whether console output will have ansi-colors or not
+    var supportColors : Boolean = true
     private fun log(
         level: Level,
         msg: Any?,
         e: Throwable? = null,
         showSource: Boolean = false
     ) {
-        if (level.ordinal <= minLevel.ordinal)
+        if (minLevel?.let { min -> min.ordinal <= level.ordinal } ?: false)
             return
         val time = timeFormatter.format(LocalDateTime.now())
         val msg = "[$time] [${level.label}] [Polyloader] $msg"
         val source = if (showSource) "\n\tat ${getSource()}" else ""
         val stacktrace = e?.let { "\n${e.stackTraceToString().trimEnd()}" } ?: ""
         synchronized(lock) {
-            println("${level.color}$msg$GRAY$source${level.color}$stacktrace$DEFAULT")
+            if (supportColors)
+                println("${level.color}$msg$GRAY$source${level.color}$stacktrace$DEFAULT")
+            else println("$msg$source$stacktrace")
             logFile?.appendText("$msg$source$stacktrace\n")
         }
     }
