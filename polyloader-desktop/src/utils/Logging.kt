@@ -1,5 +1,6 @@
 package org.im.polyloader.utils
 
+import java.io.BufferedWriter
 import java.io.File
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -18,11 +19,21 @@ object Log {
     }
     private val timeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss.SSS")
     private val lock = Any()
+    private var writer: BufferedWriter? = null
+
+    // Sets the log file to write logs to
+    var logFile : File? = null
+        set(filePath) {
+            synchronized(lock) {
+                closeLogFile()
+                val file = filePath.apply { this?.parentFile?.mkdirs() }
+                writer = file?.bufferedWriter()
+                field = filePath
+            }
+        }
 
     // Minimum level of logs that should be shown. NULL if you want everything
-    var minLevel : Level? = Level.DEBUG
-    // A log file to write logs to
-    var logFile : File? = File("last-log.txt")
+    var minLevel : Level? = null
     // Whether console output will have ansi-colors or not
     var supportColors : Boolean = true
     fun info(msg: Any?) = log(Level.INFO, msg)
@@ -38,17 +49,32 @@ object Log {
         e: Throwable? = null,
         showSource: Boolean = false
     ) {
-        if (minLevel?.let { min -> min.ordinal <= level.ordinal } ?: false)
+        if (minLevel?.let { min -> min.ordinal > level.ordinal } ?: false)
             return
         val time = timeFormatter.format(LocalDateTime.now())
         val msg = "[$time] [${level.label}] [Polyloader] $msg"
         val source = if (showSource) "\n\tat ${getSource()}" else ""
         val stacktrace = e?.let { "\n${e.stackTraceToString().trimEnd()}" } ?: ""
         synchronized(lock) {
+            // Print to console
             if (supportColors)
                 println("${level.color}$msg$GRAY$source${level.color}$stacktrace$DEFAULT")
             else println("$msg$source$stacktrace")
-            logFile?.appendText("$msg$source$stacktrace\n")
+            // Print to file
+            writer?.apply {
+                write("$msg$source$stacktrace")
+                newLine()
+                flush()
+            }
+        }
+    }
+    private fun closeLogFile() {
+        synchronized(lock) {
+            try {
+                writer?.flush()
+                writer?.close()
+            }
+            finally { writer = null }
         }
     }
     private fun getSource() : String {

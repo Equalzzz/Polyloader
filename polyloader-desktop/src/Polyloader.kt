@@ -55,6 +55,11 @@ object Polyloader {
         private set
     val settings = ArcSettings()
 
+    init {
+        Log.minLevel = Log.Level.DEBUG
+        Log.logFile = File("last_log.txt")
+    }
+
     @JvmStatic
     fun main(args: Array<String>) {
         try {

@@ -63,3 +63,43 @@ tasks.register<JavaExec>("localBuildAndRun") {
     }
     classpath = files(targetDir.resolve("app/${project(":polyloader-desktop").name}.jar"))
 }
+
+tasks.register<Exec>("localWindowsDeploy") {
+    dependsOn(polyloaderDesktopJar)
+    group = "build"
+    val temp = build.dir("temp").asFile
+    val deploy = build.dir("deploy").asFile
+    doFirst {
+        if (properties["game-config"] == null)
+            error("game-config gradle property must be set for local build to run")
+        mkdir(temp)
+        copy {
+            from(polyloaderDesktopJar)
+            into(temp)
+        }
+        delete(deploy)
+    }
+    commandLine("jpackage",
+        "--type", "app-image",
+        "--input", temp,
+        "--name", buildName,
+        "--main-class", "org.im.polyloader.Polyloader",
+        "--main-jar", "polyloader-desktop.jar",
+        "--add-modules", "java.base,java.compiler,java.desktop,java.instrument,java.management,java.naming,java.rmi,java.scripting,java.sql,jdk.unsupported",
+        "--icon", "icons/Poly.ico",
+        "--dest", deploy)
+    doLast {
+        val polyloaderPath = deploy.resolve(buildName)
+        val mindustryConfigProperty = properties["game-config"]
+        val configFile = polyloaderPath.resolve("$buildName.json")
+        val config = mapOf("mindustryConfigFile" to mindustryConfigProperty.toString())
+        val configString = JsonOutput.prettyPrint(JsonOutput.toJson(config))
+        configFile.writeText(configString)
+        val proc = ProcessBuilder(polyloaderPath.resolve("$buildName.exe").absolutePath)
+            .directory(polyloaderPath)
+            .start()
+        proc.inputStream.transferTo(System.out)
+        proc.errorStream.transferTo(System.err)
+        println("Process ended with code: ${proc.waitFor()}")
+    }
+}
