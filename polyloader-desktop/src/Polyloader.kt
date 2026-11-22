@@ -153,7 +153,7 @@ object Polyloader {
                     val modConfigData = json.parseToJsonElement(modConfig.content).jsonObject
                     val modName = modConfigData["name"].toString()
                     modFileToName[modConfig] = modName
-                    mixinConfigPath = "$modName:${(modConfigData["mixin"] ?: modConfigData["mixins"]).toString()}"
+                    mixinConfigPath = "$modName:${(modConfigData["mixin"] ?: modConfigData["mixins"])!!}"
                     info("Found mixin config file from mod $modName : $mixinConfigPath")
                 }
             } catch (e : Exception) {
