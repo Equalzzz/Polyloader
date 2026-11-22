@@ -53,7 +53,7 @@ object Log {
         val time = timeFormatter.format(LocalDateTime.now())
         val msg = "[$time] [${level.label}] [Polyloader] $msg"
         val source = if (showSource) "\n\tat ${getSource()}" else ""
-        val stacktrace = e?.let { "\n${e.stackTraceToString().trimEnd()}" } ?: ""
+        val stacktrace = e?.let { "${if (msg.isEmpty()) "\n" else ""}${e.stackTraceToString().trimEnd()}" } ?: ""
         synchronized(lock) {
             // Print to console
             if (supportColors)
