@@ -38,7 +38,6 @@ object Log {
     var supportColors : Boolean = true
     fun info(msg: Any?) = log(Level.INFO, msg)
     fun warn(msg: Any?, showSource: Boolean = true) = log(Level.WARN, msg ?: "", null, showSource)
-    fun warn(msg: Any?, e: Throwable) = log(Level.WARN, msg ?: "", e)
     fun error(msg: Any?, e: Throwable? = null) = log(Level.ERROR, msg ?: "" , e, true)
     fun error(e: Throwable) = log(Level.ERROR, "", e)
     fun debug(msg: Any?, showSource: Boolean = true) = log(Level.DEBUG, msg, null, showSource)
@@ -85,8 +84,8 @@ object Log {
             ?: "Fuck where's source?"
     }
 }
-fun debug(msg: Any?, silent: Boolean = false) = Log.debug(msg, silent)
+fun debug(msg: Any?, silent: Boolean = false) = Log.debug(msg, !silent)
 fun info(msg: Any?) = Log.info(msg)
-fun warn(msg: Any?, silent: Boolean = true) = Log.warn(msg, silent)
+fun warn(msg: Any?, silent: Boolean = true) = Log.warn(msg, !silent)
 fun logError(msg: Any?, e: Exception? = null) = Log.error(msg, e)
 fun logError(e: Exception) = Log.error(e)

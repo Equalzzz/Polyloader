@@ -30,9 +30,6 @@ import javax.swing.UIManager
 data class PolyloaderConfigData(val mindustryConfigFile: String = "__BLANK__")
 @Serializable
 data class GameConfigData(val classPath : List<String>, val mainClass : String, val vmArgs : List<String>)
-@Serializable
-data class ModConfigData(val displayName: String, val name: String, val author: String, val main: String, val description: String, val version: String)
-
 data class JsonConfig<DataType>(val file: File, val data: DataType)
 
 object Polyloader {
@@ -90,7 +87,8 @@ object Polyloader {
         }
         catch (e: Exception) {
             UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName())
-            JOptionPane.showMessageDialog(null, e.message, "Polyloader Error", JOptionPane.ERROR_MESSAGE)
+            JOptionPane.showMessageDialog(null, "${e.toString()}: ${e.message}", "Polyloader Error", JOptionPane.ERROR_MESSAGE)
+            error(e)
         }
     }
 
@@ -124,7 +122,7 @@ object Polyloader {
 
         // for jars and zips
         if (modFile.isFile) {
-            classLoader.addURL(modFile.toURI().toURL())
+            classLoader.addJar(modFile)
             // Unzips into a list of files
             val modFiles = ZipInputStream(modFile.inputStream()).use { zis ->
                 generateSequence { zis.nextEntry }
@@ -163,8 +161,7 @@ object Polyloader {
             }
 
             if (mixinConfigPath != null && modFiles.any { innerFile -> mixinConfigPath.endsWith(innerFile.name) }) {
-                debug("Found mixin config file $mixinConfigPath")
-                if (settings.get("mod-${modFileToName[modConfig]}-enabled") != null) {
+                if (settings.get("mod-${modFileToName[modConfig]}-enabled") == true) {
                     Mixins.addConfiguration(mixinConfigPath)
                     info("Added mixin configuration for mod ${modFileToName[modConfig]}")
                 }
@@ -210,7 +207,7 @@ object Polyloader {
         // Regularly we have a path to loader config like /Polyloader/Polyloader.json
         // But to get the directory instead (to resolve it against given path), we use .parentFile
         // normalization converts nasty 'C:/SOME_PATH/./Polyloader/../PATH_II' to nice 'C:/SOME_PATH/PATH_II'
-        val gameConfigPath = loaderConfig.file.parentFile.resolve(loaderConfig.data.mindustryConfigFile).normalize()
+        val gameConfigPath = loaderConfig.file.parentFile.let { if (ArcOS.isMac) it.resolve("../../") else it }.resolve(loaderConfig.data.mindustryConfigFile).normalize()
         var gameConfig : JsonConfig<GameConfigData>? = null
         if (gameConfigPath.exists()) {
             // if a directory specified, then try to find it there

@@ -85,7 +85,7 @@ tasks.register<Exec>("localWindowsDeploy") {
         "--name", buildName,
         "--main-class", "org.im.polyloader.Polyloader",
         "--main-jar", "polyloader-desktop.jar",
-        "--add-modules", "java.base,java.compiler,java.desktop,java.instrument,java.management,java.naming,java.rmi,java.scripting,java.sql,jdk.unsupported",
+        "--add-modules", "jdk.crypto.ec,java.base,java.compiler,java.desktop,java.naming,jdk.unsupported",
         "--icon", "icons/Poly.ico",
         "--dest", deploy)
     doLast {
