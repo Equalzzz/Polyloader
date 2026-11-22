@@ -56,6 +56,8 @@ class PolyloaderMixinService : MixinServiceAbstract() {
 
     // Here we steal phase consumer from evil mixin ecosystem to change a phase a bit later
     private lateinit var phaseConsumer : IConsumer<MixinEnvironment.Phase?>
+
+    @Suppress("DEPRECATION")
     @Deprecated("Deprecated in Java")
     override fun wire(phase: MixinEnvironment.Phase?, phaseConsumer: IConsumer<MixinEnvironment.Phase?>?) {
         this.phaseConsumer = phaseConsumer!!
