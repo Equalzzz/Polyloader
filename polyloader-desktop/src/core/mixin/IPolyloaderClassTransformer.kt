@@ -1,4 +1,4 @@
-package org.im.polyloader.mixin
+package org.im.polyloader.core.mixin
 
 interface IPolyloaderClassTransformer {
     fun transformClassBytes(classBytes: ByteArray, className: String) : ByteArray

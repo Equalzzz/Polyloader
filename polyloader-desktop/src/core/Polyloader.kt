@@ -1,18 +1,21 @@
-package org.im.polyloader
+package org.im.polyloader.core
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
-import org.im.polyloader.mixin.PolyloaderClassLoader
-import org.im.polyloader.mixin.PolyloaderMixinService
-import org.im.polyloader.mixin.PolyloaderMixinTransformer
-import org.im.polyloader.utils.*
-import org.im.polyloader.utils.arc.compat.ArcOS
-import org.im.polyloader.utils.arc.compat.ArcSettings
-import org.im.polyloader.utils.files.SimpleHJsonParser
-import org.im.polyloader.utils.files.findClosestJson
-import org.im.polyloader.utils.files.json
-import org.im.polyloader.utils.files.tryParseJson
+import org.im.polyloader.core.mixin.PolyloaderClassLoader
+import org.im.polyloader.core.mixin.PolyloaderMixinService
+import org.im.polyloader.core.mixin.PolyloaderMixinTransformer
+import org.im.polyloader.core.utils.Log
+import org.im.polyloader.core.utils.arc.compat.ArcOS
+import org.im.polyloader.core.utils.arc.compat.ArcSettings
+import org.im.polyloader.core.utils.files.SimpleHJsonParser
+import org.im.polyloader.core.utils.files.findClosestJson
+import org.im.polyloader.core.utils.files.json
+import org.im.polyloader.core.utils.files.tryParseJson
+import org.im.polyloader.core.utils.info
+import org.im.polyloader.core.utils.logError
+import org.im.polyloader.core.utils.warn
 import org.spongepowered.asm.launch.MixinBootstrap
 import org.spongepowered.asm.mixin.MixinEnvironment
 import org.spongepowered.asm.mixin.Mixins
@@ -93,12 +96,14 @@ object Polyloader {
     }
 
     fun initMixins() {
-        classLoader = PolyloaderClassLoader(arrayOf(mindustryExecutable.toURI().toURL()), Polyloader::class.java.classLoader)
+        classLoader = PolyloaderClassLoader(
+            arrayOf(mindustryExecutable.toURI().toURL()),
+            Polyloader::class.java.classLoader,
+            true)
         MixinBootstrap.init()
         MixinEnvironment.getDefaultEnvironment().setSide(MixinEnvironment.Side.CLIENT).activeTransformer
         classLoader.addTransformer(PolyloaderMixinTransformer())
         Mixins.addConfiguration("polyloader-test.mixins.json")
-        loadModModifiers(polyloaderCore)
         mindustryDataDirectory.resolve("mods").listFiles()?.forEach {
             loadModModifiers(it)
         }

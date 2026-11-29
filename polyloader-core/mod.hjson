@@ -4,7 +4,7 @@ name: "polyloader-core"
 
 author: "[pink]Isaac Mercer"
 
-main: "org.im.polyloader.PolyloaderCore"
+main: "org.im.polycore.PolyloaderCore"
 
 description: "Polyloader core, that adds a lot of cool stuff for every aspect of interaction with mods"
 

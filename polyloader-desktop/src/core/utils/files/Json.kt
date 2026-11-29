@@ -1,9 +1,9 @@
-package org.im.polyloader.utils.files
+package org.im.polyloader.core.utils.files
 
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromStream
-import org.im.polyloader.JsonConfig
+import org.im.polyloader.core.JsonConfig
 import java.io.File
 
 val json = Json { ignoreUnknownKeys = true }

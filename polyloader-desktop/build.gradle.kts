@@ -30,18 +30,6 @@ sourceSets.main {
     // In /res/ lies service declaration overloads, so ServiceLoader could find them
     resources.srcDir("res")
 }
-//compose.desktop {
-//    application {
-//        mainClass = "MainKt"
-//        nativeDistributions {
-//            targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-//            packageName = "ASDASDHOI"
-//            packageVersion = "1.0.0"
-//
-//            includeAllModules = true
-//        }
-//    }
-//}
 
 // this thing bundles every dependency inside a single jar file, so called 'shadowJar'
 tasks.shadowJar {
@@ -50,7 +38,7 @@ tasks.shadowJar {
     archiveVersion.set("")
     manifest {
         attributes["Enable-Native-Access"] = "ALL-UNNAMED"
-        attributes["Main-Class"] = "org.im.polyloader.Polyloader"
+        attributes["Main-Class"] = "org.im.polyloader.core.Polyloader"
     }
 }
 

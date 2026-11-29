@@ -1,4 +1,4 @@
-package org.im.polyloader.mixin
+package org.im.polyloader.core.mixin
 
 import org.spongepowered.asm.mixin.MixinEnvironment
 import org.spongepowered.asm.mixin.transformer.IMixinTransformer

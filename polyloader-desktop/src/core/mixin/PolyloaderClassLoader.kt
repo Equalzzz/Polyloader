@@ -1,6 +1,5 @@
-package org.im.polyloader.mixin
+package org.im.polyloader.core.mixin
 
-import org.im.polyloader.utils.debug
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.InputStream
@@ -18,11 +17,10 @@ class PolyloaderClassLoader : URLClassLoader {
     }
     private val jarFiles : MutableList<File> = mutableListOf()
 
-    constructor(urls: Array<URL>, parentClassLoader: ClassLoader):
-            super(urls, parentClassLoader) {
-                debug("Created new classloader with these urls: ${urLs.joinToString { "$it " }}")
-            }
-
+    constructor(urls: Array<URL>, parentClassLoader: ClassLoader, isMain: Boolean = false): super(urls, parentClassLoader) {
+        this.isMain = isMain
+    }
+    private val isMain : Boolean
     override fun findClass(name: String): Class<*> {
         val classPath = name.replace('.', '/') + ".class"
         var rawBytes = getResource(classPath)?.readBytes()
@@ -35,6 +33,20 @@ class PolyloaderClassLoader : URLClassLoader {
         return defineClass(name, rawBytes, 0, rawBytes.size)
     }
 
+    override fun loadClass(name: String, resolve: Boolean): Class<*> {
+        synchronized(getClassLoadingLock(name)) {
+            val c = findLoadedClass(name) ?:
+                if (isMain && shouldLoadHere(name)) findClass(name)
+                else super.loadClass(name, false)
+            if (resolve)
+                resolveClass(c)
+            return c
+        }
+    }
+    private fun shouldLoadHere(name: String): Boolean {
+        return name.startsWith("org.im.polyloader.")
+                && !name.startsWith("org.im.polyloader.core.")
+    }
     fun addJar(jarFile: File) = jarFiles.add(jarFile)
 
     override fun getResourceAsStream(name: String): InputStream {

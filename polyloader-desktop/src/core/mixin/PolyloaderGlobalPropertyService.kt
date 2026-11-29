@@ -1,7 +1,8 @@
-package org.im.polyloader.mixin
+package org.im.polyloader.core.mixin
 
 import org.spongepowered.asm.service.IGlobalPropertyService
 import org.spongepowered.asm.service.IPropertyKey
+import kotlin.collections.get
 
 class PolyloaderGlobalPropertyService : IGlobalPropertyService {
     private val values : MutableMap<IPropertyKey, Any?> = HashMap()
