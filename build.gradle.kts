@@ -83,7 +83,7 @@ tasks.register<Exec>("localWindowsDeploy") {
         "--type", "app-image",
         "--input", temp,
         "--name", buildName,
-        "--main-class", "org.im.polyloader.Polyloader",
+        "--main-class", "org.im.polyloader.core.Polyloader",
         "--main-jar", "polyloader-desktop.jar",
         "--add-modules", "jdk.crypto.ec,java.base,java.compiler,java.desktop,java.naming,jdk.unsupported",
         "--icon", "icons/Poly.ico",

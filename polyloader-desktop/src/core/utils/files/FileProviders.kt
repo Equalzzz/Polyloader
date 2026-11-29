@@ -1,4 +1,4 @@
-package org.im.polyloader.utils.files
+package org.im.polyloader.core.utils.files
 
 import java.io.File
 import java.io.InputStream

@@ -1,9 +1,10 @@
-package org.im.polyloader.utils.files
+package org.im.polyloader.core.utils.files
 
-import org.im.polyloader.utils.logError
+import org.im.polyloader.core.utils.logError
 
 // Sufficient only for most mod.hjson files, but not all
 // Moreover we assume this config is perfectly fine
+// TODO: I forgot that dependencies array can exist DO IT
 class SimpleHJsonParser(private val hjson: String) {
 
     private var pos : Int = 0

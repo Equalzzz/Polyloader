@@ -1,4 +1,4 @@
-package org.im.polyloader
+package org.im.polycore
 
 import arc.*
 import arc.util.*
@@ -25,6 +25,8 @@ class PolyloaderCore : Mod() {
                 }
             }
         }
+        Log.info("LIST OF ALL LOADED ASSETS")
+        Core.assets.assetNames.forEach(Log::info)
     }
 
     override fun loadContent(){

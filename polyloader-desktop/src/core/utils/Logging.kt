@@ -1,4 +1,4 @@
-package org.im.polyloader.utils
+package org.im.polyloader.core.utils
 
 import java.io.BufferedWriter
 import java.io.File

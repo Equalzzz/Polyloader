@@ -1,6 +1,6 @@
-package org.im.polyloader.utils.arc.compat
+package org.im.polyloader.core.utils.arc.compat
 
-import org.im.polyloader.Polyloader
+import org.im.polyloader.core.Polyloader
 import java.io.BufferedInputStream
 import java.io.DataInputStream
 import java.io.File
